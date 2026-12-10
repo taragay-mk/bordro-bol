@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bordro-bol"
+version = "1.1.0"
+description = "Luca toplu ücret hesap pusulası (bordro) PDF dosyalarını şirket klasörü altında tek sayfalık bireysel PDF'lere bölen çevrimdışı CLI aracı."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Ahmetcan Tekince" }]
+keywords = ["luca", "bordro", "payroll", "pdf", "split", "turkey", "accounting"]
+dependencies = [
+    "pypdf>=5.0.0",
+    "rich>=13.0.0",
+]
+
+[project.scripts]
+bordro-bol = "bordro_bol.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.7.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bordro_bol"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
