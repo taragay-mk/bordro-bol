@@ -77,7 +77,7 @@ def parse_luca_page_text(
     if override_sirket:
         sirket = override_sirket.strip()
     else:
-        m_after = re.search(r"İşyeri\s*:\s*([^\n\r]+)", text, re.IGNORECASE)
+        m_after = re.search(r"İşyeri[ \t]*:[ \t]*([^\n\r]+)", text, re.IGNORECASE)
         if m_after and m_after.group(1).strip():
             sirket = m_after.group(1).strip()
         else:
