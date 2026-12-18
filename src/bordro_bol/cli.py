@@ -89,16 +89,20 @@ def main(argv: list[str] | None = None) -> int:
         template = DEFAULT_TEMPLATE
 
     output_dir = args.output_dir.resolve()
-    results = split_bordro_pdf(
-        input_pdf=input_pdf,
-        output_dir=output_dir,
-        template=template,
-        override_sirket=args.sirket,
-        override_donem=args.donem,
-        ascii_names=args.ascii,
-        encrypt_with_tckn=args.tckn_sifre,
-        overwrite=args.overwrite,
-    )
+    try:
+        results = split_bordro_pdf(
+            input_pdf=input_pdf,
+            output_dir=output_dir,
+            template=template,
+            override_sirket=args.sirket,
+            override_donem=args.donem,
+            ascii_names=args.ascii,
+            encrypt_with_tckn=args.tckn_sifre,
+            overwrite=args.overwrite,
+        )
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        return 1
 
     tbl = Table(title=f"Bordro Bölme Özeti ({len(results)} sayfa)", box=box.SIMPLE_HEAVY)
     tbl.add_column("Sayfa", justify="right")

@@ -57,6 +57,16 @@ def format_company_folder(sirket_raw: str, *, ascii_only: bool = False) -> str:
     return sanitize_token(text, ascii_only=ascii_only, max_len=50)
 
 
+def _normalize_override_donem(raw: str) -> str:
+    """MM/YYYY, YYYY/MM veya YYYYMM biçimindeki dönem değerini YYYYMM'ye çevirir."""
+    text = raw.strip()
+    if m := re.fullmatch(r"(\d{2})\D+(\d{4})", text):
+        return f"{m.group(2)}{m.group(1)}"
+    if m := re.fullmatch(r"(\d{4})\D+(\d{2})", text):
+        return f"{m.group(1)}{m.group(2)}"
+    return re.sub(r"\D+", "", text)[:6]
+
+
 def parse_luca_page_text(
     text: str,
     page_index: int,
@@ -81,12 +91,14 @@ def parse_luca_page_text(
         if m_after and m_after.group(1).strip():
             sirket = m_after.group(1).strip()
         else:
-            m_before = re.search(r"([A-ZÇĞİÖŞÜ0-9 .,&()/-]{3,80}?)\s*İşyeri\s*:", text)
+            m_before = re.search(
+                r"([A-ZÇĞİÖŞÜ0-9 .,&()/-]{3,80}?)\s*İşyeri\s*:", text, re.IGNORECASE
+            )
             if m_before:
                 sirket = m_before.group(1).strip()
 
     if override_donem:
-        donem = re.sub(r"\D+", "", override_donem)[:6]
+        donem = _normalize_override_donem(override_donem)
     else:
         m_donem = re.search(r"Dönem\s*:\s*(\d{2})/(\d{4})", text, re.IGNORECASE)
         if m_donem:

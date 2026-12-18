@@ -114,15 +114,20 @@ def split_bordro_pdf(
             overwrite=overwrite,
         )
 
-        target_path.parent.mkdir(parents=True, exist_ok=True)
         writer = PdfWriter()
         writer.add_page(reader.pages[idx])
 
         encrypted = False
-        if encrypt_with_tckn and meta.tckn:
+        if encrypt_with_tckn:
+            if not meta.tckn:
+                raise ValueError(
+                    f"Sayfa {idx + 1} ({meta.ad_soyad}): "
+                    "--tckn-sifre istendi ancak TCKN bulunamadı."
+                )
             writer.encrypt(meta.tckn)
             encrypted = True
 
+        target_path.parent.mkdir(parents=True, exist_ok=True)
         with target_path.open("wb") as fh:
             writer.write(fh)
 

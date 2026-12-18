@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from pypdf import PdfReader, PdfWriter
 
 from bordro_bol.cli import main
 from bordro_bol.parser import format_company_folder, parse_luca_page_text
+from bordro_bol.splitter import split_bordro_pdf
 
 
 def test_parse_luca_company_before_and_after_label() -> None:
@@ -79,3 +81,27 @@ def test_cli_splits_pages_and_uses_tckn_last4_on_name_collision(
     assert p2.is_file()
     assert p3.is_file()
     assert len(PdfReader(str(p1)).pages) == 1
+
+
+def test_override_donem_formats_and_missing_tckn_refuses_plaintext(
+    tmp_path: Path, monkeypatch
+) -> None:
+    meta = parse_luca_page_text("Ad Soyad : TEST\n", 0, override_donem="12/2025")
+    assert meta.donem == "202512"
+    meta_dash = parse_luca_page_text("Ad Soyad : TEST\n", 0, override_donem="2026-03")
+    assert meta_dash.donem == "202603"
+
+    sample_pdf = tmp_path / "no_tckn.pdf"
+    writer = PdfWriter()
+    writer.add_blank_page(width=595, height=842)
+    with sample_pdf.open("wb") as fh:
+        writer.write(fh)
+
+    monkeypatch.setattr(
+        "pypdf._page.PageObject.extract_text",
+        lambda _self: "İşyeri : ORNEK A.S.\nAd Soyad : ISIMSIZ\nDönem : 12/2025\n",
+    )
+    out_dir = tmp_path / "out"
+    with pytest.raises(ValueError, match="TCKN bulunamadı"):
+        split_bordro_pdf(sample_pdf, out_dir, encrypt_with_tckn=True)
+    assert list(out_dir.rglob("*.pdf")) == []
